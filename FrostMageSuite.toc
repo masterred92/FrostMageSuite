@@ -10,6 +10,7 @@
 ## X-Category: Combat
 ## X-Website: https://github.com/masterred92/FrostMageSuite
 ## X-Curse-Project-ID: 1835846
+## X-Wago-ID: kGr9knKy
 
 Libs\KennyShared\Compat.lua
 Libs\KennyShared\Core.lua
