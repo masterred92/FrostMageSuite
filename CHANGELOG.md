@@ -1,0 +1,19 @@
+# Changelog
+
+## 1.0.0 (Nov 27, 2026)
+
+First release: the seven Frost Suite boxes in one addon.
+
+- Hold the Weather, Eight Second Argument, Cone of Plenty, Barrier Reef, Shatter Happens, Water Bill and Scroll Call, each
+  with the same logic, look and `/frost <word>` commands as its standalone 1.0.1 addon. All seven are on by default.
+- `/frost status`, `/frost on <box>`, `/frost off <box>` (a box's name, its `/frost` word or its initials; `all` for every
+  box), `/frost reset` (every box on, settings and dock position back to default) and `/frost reset position`.
+- Standalone coexistence: while a box's standalone addon is loaded, the suite's copy of that box pauses itself. It registers
+  no events, starts no timers, builds no box and plays no sound, and the standalone keeps its own box and SavedVariables.
+  `/frost status` says `Paused - standalone loaded`. The suite lists the seven standalones as optional dependencies, so they
+  load first; one that loads later (load on demand) pauses its box at once.
+- One saved-variables table, `FrostMageSuiteDB`: the on/off switches in `modules` and each box's settings in `config`.
+  It never reads or writes a standalone addon's SavedVariables.
+- Combat-safe: turning a box on during a fight waits until the fight ends; turning one off is immediate.
+- A module registry for the `/frost` panel (`FrostMageSuite.ListModules`, `SetEnabled`, `GetModuleStatus`, ...).
+- FrostSuite-1.0 r6 and KennyShared 2.0.0, unchanged copies of the shared libraries.

@@ -1,0 +1,3 @@
+-- Frost Mage Suite: loads last (after every module file) and runs the startup self-check over all seven modules' APIs.
+local _, ns = ...
+ns.Suite.Setup()
