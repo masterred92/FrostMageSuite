@@ -34,7 +34,6 @@ local function addonLoaded(name)
   local ok, loaded = pcall(fn, name)
   return ok and loaded == true
 end
-S.AddonLoaded = addonLoaded
 
 -- ---------- registry ----------
 -- def = { name, desc, impl, EVENTS = { "EVENT", ... }, UNITS = { EVENT = { "player", ... } }, handlers = { EVENT = fn },
@@ -343,7 +342,7 @@ core:SetScript("OnEvent", function(_, event, name)
     elseif db then   -- a standalone loading after us (load on demand): its module pauses at once
       for _, id in ipairs(S.ORDER) do
         local m = S.modules[id]
-        if m and m.standalone == name then S.Apply(id); notify(id) end
+        if m and m.standalone == name then claimSlash(); S.Apply(id); notify(id) end
       end
     end
   elseif event == "PLAYER_LOGIN" then

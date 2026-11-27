@@ -191,7 +191,13 @@ noErrors("footer")
 
 -- 8. Combat lockdown: controls disabled, amber subtitle, no layout calls at all, changes refused; back after the fight.
 local layoutBefore = layoutCalls
-W.combat = true; W.fire("PLAYER_REGEN_DISABLED")
+-- In WoW, PLAYER_REGEN_DISABLED fires right before InCombatLockdown() turns true.
+W.combat = false; W.fire("PLAYER_REGEN_DISABLED")
+local preLockDisabled = true
+for _, row in ipairs(P.rows) do preLockDisabled = preLockDisabled and not row.check:IsEnabled() end
+check(preLockDisabled and not P.allOn:IsEnabled() and P.subtitle:GetText() == "In combat - changes apply after the fight.",
+  "PLAYER_REGEN_DISABLED greys controls even before InCombatLockdown() flips true")
+W.combat = true
 local disabled = true
 for _, row in ipairs(P.rows) do disabled = disabled and not row.check:IsEnabled() end
 check(disabled and not P.allOn:IsEnabled() and not P.allOff:IsEnabled() and not P.reset:IsEnabled(), "in combat: every checkbox and footer button disabled")

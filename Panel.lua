@@ -214,10 +214,10 @@ function P.Build()
 end
 
 -- ---------- refresh: text, colours, checks and enabled states only (safe in combat) ----------
-function P.Refresh()
+function P.Refresh(forceCombat)
   local f = P.frame
   if not f then return end
-  local combat = P.InCombat()
+  local combat = (forceCombat ~= nil) and forceCombat or P.InCombat()
   P.combat = combat
   P.subtitle:SetText(combat and P.TEXT.combat or P.TEXT.subtitle)
   color(P.subtitle, combat and P.COLOR.PausedAmber or P.COLOR.Mist)
@@ -261,6 +261,12 @@ end
 function P.IsShown() return P.frame ~= nil and P.frame:IsShown() end
 
 local function onChange() if P.IsShown() then P.Refresh() end end
+local function onEvent(_, event)
+  if not P.IsShown() then return end
+  if event == "PLAYER_REGEN_DISABLED" then P.Refresh(true)
+  elseif event == "PLAYER_REGEN_ENABLED" then P.Refresh(false)
+  else P.Refresh() end
+end
 P.OnChange = onChange
 P.Build()
 S.RegisterPanelHandler(P.Toggle_Panel)
@@ -268,4 +274,4 @@ S.RegisterCallback(onChange)
 -- The panel frame itself hears combat start and end (no extra frame): controls disable and come back.
 P.frame:RegisterEvent("PLAYER_REGEN_DISABLED")
 P.frame:RegisterEvent("PLAYER_REGEN_ENABLED")
-P.frame:SetScript("OnEvent", onChange)
+P.frame:SetScript("OnEvent", onEvent)
