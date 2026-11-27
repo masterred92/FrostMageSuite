@@ -1,4 +1,4 @@
-# BigWigsMods/packager config. Not used yet: Kenny hasn't OK'd publishing, so there is no release workflow in this repo.
+# BigWigsMods/packager config. The CurseForge project id is in FrostMageSuite.toc (## X-Curse-Project-ID). X-Wago-ID will be added once the Wago project exists.
 package-as: FrostMageSuite
 
 ignore:
