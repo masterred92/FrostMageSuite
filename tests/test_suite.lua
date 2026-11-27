@@ -32,8 +32,8 @@ check(#FS.order == 7, "seven boxes in the FrostSuite dock")
 local added = {}
 for k in pairs(_G) do if not before[k] then added[#added + 1] = k end end
 table.sort(added)
-check(table.concat(added, ",") == "FrostMageSuite,FrostMageSuiteDB,FrostSuiteAnchor,FrostSuite_1_0,KennyAddonsHub,SLASH_FROSTSUITE1,SLASH_FROSTSUITE2",
-  "globals added: only the suite, its saved variables and the shared Frost Suite / Kenny hub tables (" .. table.concat(added, ",") .. ")")
+check(table.concat(added, ",") == "FrostMageSuite,FrostMageSuiteDB,FrostMageSuitePanel,FrostSuiteAnchor,FrostSuite_1_0,KennyAddonsHub,SLASH_FROSTSUITE1,SLASH_FROSTSUITE2",
+  "globals added: only the suite, its saved variables, its /frost panel frame and the shared Frost Suite / Kenny hub tables (" .. table.concat(added, ",") .. ")")
 local standaloneDB = false
 for _, id in ipairs(IDS) do if _G["Kenny" .. id .. "DB"] ~= nil or _G["Kenny" .. id] ~= nil then standaloneDB = true end end
 check(not standaloneDB, "never writes a standalone addon's SavedVariables or global table")
@@ -123,9 +123,12 @@ W.prints = {}
 W.slash("/frost", "status")
 check(#W.prints == 8 and W.prints[1]:find("6/7 active", 1, true) and printed("Scroll Call (/frost scroll): Off")
   and printed("Hold the Weather (/frost weather): Active"), "/frost status: one line per box")
+check(Suite.HasPanel(), "Panel.lua registers the /frost panel")
+local panelHandler = ns.Panel.Toggle_Panel
+Suite.RegisterPanelHandler(nil)
 W.prints = {}
 W.slash("/frost", "")
-check(printed("6/7 active") and printed("/frost on|off <box>"), "/frost with no panel yet prints the status")
+check(printed("6/7 active") and printed("/frost on|off <box>"), "/frost with no panel prints the status")
 local opened = 0
 Suite.RegisterPanelHandler(function() opened = opened + 1 end)
 W.prints = {}
@@ -138,6 +141,7 @@ check(printed("6/7 active") and ns.Core.errors[1] and ns.Core.errors[1].where ==
 ns.Core.errors = {}
 Suite.RegisterPanelHandler(nil)
 check(not Suite.HasPanel(), "panel handler cleared")
+Suite.RegisterPanelHandler(panelHandler)
 W.prints = {}
 W.slash("/frost", "on bogus")
 check(printed("no box called 'bogus'"), "unknown box named")

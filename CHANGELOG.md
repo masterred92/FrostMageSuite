@@ -16,4 +16,9 @@ First release: the seven Frost Suite boxes in one addon.
   It never reads or writes a standalone addon's SavedVariables.
 - Combat-safe: turning a box on during a fight waits until the fight ends; turning one off is immediate.
 - A module registry for the `/frost` panel (`FrostMageSuite.ListModules`, `SetEnabled`, `GetModuleStatus`, ...).
+- The `/frost` panel: a checkbox per box with its icon, a one-line description and an `Active` / `Off` /
+  `Paused - standalone loaded` pill, plus `All On`, `All Off` and `Reset Positions`. Click a row to switch its box. Escape
+  closes it. In combat its controls grey out and the subtitle says changes apply after the fight; it never moves or resizes
+  mid-fight. Blizzard fonts, textures and sounds only.
+- The suite's own Frost Mage crest icon in the addon list (`Media/icon.tga`).
 - FrostSuite-1.0 r6 and KennyShared 2.0.0, unchanged copies of the shared libraries.

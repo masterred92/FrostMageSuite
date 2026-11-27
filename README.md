@@ -21,7 +21,10 @@ Low-level Mages see one calm line per box until they learn what it needs.
 
 The suite uses the Frost Suite's shared `/frost` command and registers no other slash command.
 
-- `/frost`: the Frost Mage Suite panel (until the panel ships, the same list as `/frost status`)
+- `/frost` (or `/frostsuite`): opens or closes the Frost Mage Suite panel. One row per box with a checkbox, its icon,
+  its name, one line about what it does and a pill: `Active`, `Off` or `Paused - standalone loaded`. Click a checkbox, or
+  anywhere on the row, to turn that box on or off. `All On`, `All Off` and `Reset Positions` sit at the bottom. Escape closes
+  it. In combat the checkboxes and buttons grey out until the fight ends (nothing on the panel moves or resizes mid-fight).
 - `/frost status`: every box and whether it is `Active`, `Off` or `Paused - standalone loaded`
 - `/frost on <box>` / `/frost off <box>`: `<box>` is the box's name, its `/frost` word or its initials, in any case
   (`cone`, `Cone of Plenty`, `cop`); `all` switches every box that isn't paused

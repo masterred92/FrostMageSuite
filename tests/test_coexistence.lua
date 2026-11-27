@@ -36,7 +36,7 @@ check(frameWants("TRAIT_CONFIG_UPDATED") == nil and frameWants("AUCTION_HOUSE_SH
 check(Suite.IsRunning("HoldTheWeather") and Suite.IsRunning("ScrollCall") and Suite.CountActive() == 5, "the other five run")
 local eventFrames = 0
 for i = frameCount + 1, #W.frames do if W.frames[i].scripts.OnEvent then eventFrames = eventFrames + 1 end end
-check(eventFrames == 3, "one event frame for all modules, plus the core's and the startup self-check's (" .. eventFrames .. ")")
+check(eventFrames == 4, "one event frame for all modules, plus the core's, the startup self-check's and the /frost panel's combat watch (" .. eventFrames .. ")")
 
 -- /frost words for a paused box reach the standalone; the suite never answers for it.
 W.slash("/frost", "cone at 3")

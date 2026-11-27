@@ -6,6 +6,8 @@ globals = { "FrostMageSuite", "FrostMageSuiteDB", "FrostSuite_1_0", "SLASH_FROST
 -- WoW API (checked against Blizzard's UI source by tools/verify_api.py).
 read_globals = { "AbbreviateNumbers", "C_CVar", "C_DamageMeter", "C_Map", "C_SpellActivationOverlay", "GetCVar", "IsPlayerMoving",
   "ItemLocation", "UnitExists", "UnitGUID",
+  -- used by Panel.lua (the /frost panel)
+  "PlaySound", "SOUNDKIT", "UISpecialFrames",
   -- used by Libs/FrostSuite
   "C_ClassTalents", "C_Secrets", "C_SpellBook", "C_Timer", "C_Traits", "C_UnitAuras", "GameTooltip", "PlaySoundFile", "UnitAffectingCombat", "UnitClass", "UnitLevel", "UnitName",
   -- used by the shared KennyShared library (Libs/KennyShared)
