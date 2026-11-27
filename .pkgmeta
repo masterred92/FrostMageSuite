@@ -5,8 +5,8 @@ ignore:
   - tests
   - tools
   - .luacheckrc
+  - store-assets
 
 manual-changelog:
   filename: CHANGELOG.md
   markup-type: markdown
-  - store-assets
