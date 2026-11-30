@@ -1,5 +1,19 @@
 # Frost Mage Suite
 
+[![MasterRed](https://img.shields.io/badge/MasterRed-Play%20smarter%20%7C%20Know%20more-DB353A?labelColor=141416)](https://github.com/masterred92) ![WoW: Forever](https://img.shields.io/badge/WoW%3A%20Forever-Interface%2016001-C8A165?labelColor=141416) ![Independent developer](https://img.shields.io/badge/Independent-Developer-E7E7EA?labelColor=141416)
+
+**Seven Frost Mage utilities. One configurable dock.**
+
+[Download on CurseForge](https://www.curseforge.com/wow/addons/frost-mage-suite) · [Explore MasterRed addons](https://github.com/masterred92)
+
+## Quick start
+
+1. Install the WoW: Forever version from CurseForge.
+2. Enable the addon at character selection and enter the game on the appropriate class.
+3. Type `/frost` to open the configuration panel and select your modules.
+
+## Overview
+
 All seven Frost Suite boxes for Frost Mages in one addon, for **WoW: Forever** (Interface 16001). Version 1.0.0.
 
 | Box | `/frost` word | What it does |
@@ -62,3 +76,17 @@ status, statusText, enabled, running, pausedByStandalone, standaloneAddon, pendi
 behaviour tests, run against the suite's copy of that box, plus the suite's core, coexistence and dock tests.
 
 MIT licence. Uses the game's own sounds and textures only. It never casts, targets, moves or lists anything for you.
+
+## More from MasterRed
+
+- [Hold the Weather](https://github.com/masterred92/HoldTheWeather)
+- [Eight Second Argument](https://github.com/masterred92/EightSecondArgument)
+- [Cone of Plenty](https://github.com/masterred92/ConeOfPlenty)
+- [Barrier Reef](https://github.com/masterred92/BarrierReef)
+- [Shatter Happens](https://github.com/masterred92/ShatterHappens)
+- [Water Bill](https://github.com/masterred92/WaterBill)
+- [Scroll Call](https://github.com/masterred92/ScrollCall)
+- [Heat Check](https://github.com/masterred92/HeatCheck)
+- [Complete addon collection](https://github.com/masterred92)
+
+Independent project; not affiliated with Blizzard Entertainment.
