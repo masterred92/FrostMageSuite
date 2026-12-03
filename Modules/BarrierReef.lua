@@ -46,11 +46,14 @@ BR.known = true
 BR.modes = { buff = "cast", shield = "unknown" }
 BR.state = "idle"
 local gen = 0
+local hiddenCastAt, previewState, previewUntil
+local previewGeneration = 0
 
 local function now() return C.Clock() end
 
 -- ---------- detection ----------
-function BR.CastsHidden() return BR.hiddenEvents > 0 and BR.plainCasts == 0 end
+function BR.CastsHidden() return hiddenCastAt ~= nil and now() < hiddenCastAt + BR.BUFF_SECONDS end
+local function cooldownUnknown() return hiddenCastAt ~= nil and now() < hiddenCastAt + BR.COOLDOWN end
 function BR.EvaluateModes()
   local barrierRead = false
   for id in pairs(BR.BARRIER) do if FS.AuraReadableNow(id, "player") then barrierRead = true end end
@@ -72,7 +75,7 @@ function BR.Buff()
       return true, (exp and exp > 0) and exp or (BR.castAt and BR.castAt + BR.BUFF_SECONDS)
     end
   end
-  if BR.modes.buff == "none" or not BR.castAt then return false end
+  if BR.modes.buff == "none" or BR.CastsHidden() or not BR.castAt then return false end
   local t = BR.castAt + BR.BUFF_SECONDS
   return now() < t, t
 end
@@ -80,13 +83,14 @@ end
 -- "up", "down" or "unknown". A rank whose aura can't be read right now can't prove "down"; the rank you last cast can.
 function BR.Shield(buffUp)
   if BR.modes.shield == "aura" then
-    local unreadable = false
+    local unreadable, lastRankRead = false, false
     for id in pairs(BR.BARRIER) do
       local a, ok = FS.ReadAura("player", id)
       if ok and a then return "up" end
       if not ok then unreadable = true end
+      if id == BR.lastRank then lastRankRead = ok end
     end
-    if not unreadable or (BR.lastRank and FS.AuraReadableNow(BR.lastRank, "player")) then return "down" end
+    if not unreadable or (lastRankRead and not BR.CastsHidden()) then return "down" end
   end
   return buffUp and "unknown" or "down" -- the shield never outlasts the minute (both 60 s)
 end
@@ -110,7 +114,7 @@ function BR.Compute()
     if shield == "down" then return "refresh" end
     return "buff"
   end
-  if C.InCombat() and BR.CooldownLeft() == 0 and BR.modes.buff ~= "none" then return "down" end
+  if C.InCombat() and BR.CooldownLeft() == 0 and not cooldownUnknown() and BR.modes.buff ~= "none" then return "down" end
   return "idle"
 end
 
@@ -130,23 +134,25 @@ function BR.Update()
       if FS.RequestFlash(KEY, "PULSE") then FS.PlaySound(KEY) end
     end
   end
+  if C.InCombat() then BR.preview, previewState = false, nil end
   if row then BR.Paint() end
-  if new == "reef" or new == "buff" or new == "refresh" or BR.CooldownLeft() > 0 then tick() end
+  if new == "reef" or new == "buff" or new == "refresh" or BR.CooldownLeft() > 0 or BR.CastsHidden() then tick() end
   return new
 end
 
 function BR.Paint()
-  local s = BR.state
+  local s = previewState or BR.state
   if s == "hidden" then
     if BR.need then FS.NotYet(KEY, BR.need) else FS.State(KEY, "hidden") end
     return
   end
   FS.ClearLines(KEY)
-  local left = BR.buffUntil and math.max(0, BR.buffUntil - now()) or nil
+  local expiration = (previewState and previewUntil) or BR.buffUntil
+  local left = expiration and math.max(0, expiration - now()) or nil
   if s == "reef" or s == "buff" or s == "refresh" then
     FS.Headline(KEY, s == "reef" and L["REEF +20%"] or L["BUFF +15%"], "ReefTeal")
     FS.Bar(KEY, left and left / BR.BUFF_SECONDS or nil, "ReefTeal")
-    if s == "refresh" then
+    if s == "refresh" and (previewState or not cooldownUnknown()) then
       FS.Line(KEY, 2, BR.CooldownLeft() > 0 and L["REFRESH when Ice Barrier is ready"] or L["REFRESH"])
     end
     FS.Status(KEY, s == "buff" and L["shield state unknown"] or (left and (("%d s"):format(math.ceil(left))) or ""), "Mist")
@@ -159,7 +165,7 @@ function BR.Paint()
   else
     FS.Headline(KEY, "")
     FS.Bar(KEY, nil)
-    local text = BR.modes.buff == "none" and L["can't see your casts here"]
+    local text = (BR.modes.buff == "none" or cooldownUnknown()) and L["can't see your casts here"]
       or (BR.CooldownLeft() > 0 and L["on cooldown"] or L["ready"])
     FS.Status(KEY, text, "Mist")
     FS.State(KEY, "idle")
@@ -171,6 +177,8 @@ function BR.OnSpellcast(unit, _, spellID)
   if unit ~= "player" then return end
   if C.IsSecret(spellID) then
     BR.hiddenEvents = BR.hiddenEvents + 1
+    hiddenCastAt = now()
+    BR.castAt, BR.lastRank, BR.cdFrom = nil, nil, nil
     if BR.CastsHidden() and not BR.toldHidden then
       BR.toldHidden = true
       Core.Print(L["The client is hiding your casts here, so Barrier Reef can't start its timer. /frost reef debug shows why."])
@@ -179,6 +187,7 @@ function BR.OnSpellcast(unit, _, spellID)
   end
   if BR.BARRIER[spellID] then
     BR.plainCasts = BR.plainCasts + 1
+    hiddenCastAt = nil
     BR.castAt, BR.cdFrom, BR.lastRank = now(), now(), spellID
     BR.Update()
   elseif spellID == BR.COLD_SNAP then
@@ -193,14 +202,19 @@ function BR.Test()
   if C.InCombat() then Core.Print(L["The preview only runs out of combat."]); return false end
   local steps = { "reef", "refresh", "down" }
   BR.preview = true
+  previewGeneration = previewGeneration + 1
+  local activePreview = previewGeneration
   for i, s in ipairs(steps) do
     After((i - 1) * 2, function()
-      BR.state = s; BR.buffUntil = s ~= "down" and now() + 40 or nil
+      if not BR.preview or activePreview ~= previewGeneration then return end
+      previewState, previewUntil = s, s ~= "down" and now() + 40 or nil
       if s == "refresh" or s == "down" then FS.RequestFlash(KEY, "PULSE") end
       BR.Paint()
     end)
   end
-  After(#steps * 2, function() BR.preview = false; BR.state = "idle"; BR.Update() end)
+  After(#steps * 2, function()
+    if activePreview == previewGeneration then BR.preview, previewState = false, nil; BR.Update() end
+  end)
   return true
 end
 
@@ -255,14 +269,13 @@ Suite.RegisterModule(KEY, {
     UNIT_SPELLCAST_SUCCEEDED = BR.OnSpellcast,
     UNIT_AURA = BR.OnAura,
   },
-  gate = function() return not BR.preview end,   -- the out-of-combat preview owns the box while it runs
   attach = function(store)
     db = store
     row = FS.Register(KEY, db, { title = L["Barrier Reef"], slash = BR.Slash, help = "test | sound on|off | debug",
       debug = Suite.Debugger(KEY), refresh = refresh })
     Core.SafeCall(KEY .. " refresh", refresh)
   end,
-  detach = function() BR.preview = false end,   -- its preview timers were dropped with the module
+  detach = function() BR.preview, previewState = false, nil end,   -- its preview timers were dropped with the module
   required = { "C_Timer.After", "PlaySoundFile" },
   optional = { "C_UnitAuras.GetPlayerAuraBySpellID", "C_Secrets.HasSecretRestrictions", "C_Secrets.GetSpellAuraSecrecy",
     "C_Secrets.ShouldSpellAuraBeSecret", "C_Secrets.GetSpellCastSecrecy", "C_SpellBook.IsSpellKnown" },

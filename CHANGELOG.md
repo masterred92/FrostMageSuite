@@ -1,3 +1,7 @@
+## 1.0.1
+
+- Repair bundled Frost Mage box state and keep auction advice scoped to a current trusted price.
+
 # Changelog
 
 ## 1.0.0 (Nov 27, 2026)

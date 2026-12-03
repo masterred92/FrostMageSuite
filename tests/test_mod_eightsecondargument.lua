@@ -1,6 +1,4 @@
 -- Eight Second Argument: shared cooldown from your casts, LANCE / BLAST / WAIT, honest when Fingers is hidden.
--- Frost Mage Suite port of EightSecondArgument's tests/test_eightsecondargument.lua: the same checks, run against the suite's EightSecondArgument module
--- (FrostMageSuite loaded with only that module on, so another box's aura reads or glows can't blur a check; its settings live in FrostMageSuiteDB.config.EightSecondArgument).
 package.path = "tests/?.lua;" .. package.path
 local W = require("mock_wow"); W.install()
 local S = W.S
@@ -85,4 +83,22 @@ check(EA.readyAt == nil, "other units ignored")
 check(FS.RequestFlash("EightSecondArgument") == false, "never glows (TEXT)")
 local src = io.open("Modules/EightSecondArgument.lua"):read("*a")
 check(not src:find("CastSpell") and not src:find("TargetUnit") and not src:find("UseAction"), "no cast, target or movement calls")
-W.done("FrostMageSuite EightSecondArgument")
+
+-- A once-readable cast or overlay is not evidence for current visibility.
+reset(); S.cast(BLAST); W.advance(9)
+S.castSecretInCombat = true; fight(); S.cast(BLAST)
+check(EA.verdict == "none", "a later hidden Fire Blast invalidates the earlier readable cooldown")
+W.advance(15.1)
+check(EA.verdict == "ready", "the shared cooldown can be ready after the longest potential hidden cast")
+
+reset(); W.moving = true; fight()
+S.glow(LANCE, true); S.glow(LANCE, false)
+local readOverlay = C_SpellActivationOverlay.IsSpellOverlayed
+C_SpellActivationOverlay.IsSpellOverlayed = function() error("overlay query failed") end
+EA.Update()
+check(EA.Fingers() == nil and EA.verdict == "ready", "failed overlay reads do not imply Fingers is down")
+C_SpellActivationOverlay.IsSpellOverlayed = readOverlay
+
+reset(); S.castAlways[BLAST] = true; W.fire("PLAYER_LOGIN")
+check(EA.modes.timer == "none", "always-hidden Fire Blast prevents a shared-cooldown verdict")
+W.done("EightSecondArgument")
