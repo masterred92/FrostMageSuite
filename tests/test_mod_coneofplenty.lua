@@ -16,7 +16,7 @@ local function reset(rank)
   W.combat = false; W.target = "mob"; W.fire("PLAYER_REGEN_ENABLED"); W.advance(30)
   S.install(W); W.prints = {}; W.sounds = {}
   W.talents = rank and { [11180] = { rank, 5 } } or nil
-  CP.count, CP.lastStack, CP.hiddenEvents, CP.plainCasts, CP.lit = 0, nil, 0, 0, {}
+  CP.count, CP.lastStack, CP.uncertainAt, CP.hiddenEvents, CP.plainCasts, CP.lit = 0, nil, nil, 0, 0, {}
   FS.lastSound = -100; FS.flashKey = nil
   FrostMageSuiteDB.config.ConeOfPlenty.readable = nil
   W.fire("TRAIT_CONFIG_UPDATED")
@@ -93,6 +93,15 @@ SlashCmdList.FROSTSUITE("cone at 5")
 reset(5); S.castSecretInCombat = true; fight()
 S.cast(FB)
 check(CP.mode == "none" and row.statusText == "can't see your casts here", "hidden casts: none")
+-- Hidden casts can invalidate an estimate even after several plain casts.
+reset(5); fight()
+for _ = 1, 5 do S.cast(FB) end
+S.castAlways[CONE] = true; S.cast(CONE)
+check(CP.mode == "none" and CP.stacks == nil and CP.state ~= "cone", "hidden cast invalidates stale CONE NOW")
+S.cast(FB); W.advance(14)
+check(CP.stacks == nil, "a new cast can refresh an unknown stack history")
+W.advance(2)
+check(CP.stacks == 0, "cast mode resumes after a full debuff duration without possible refreshes")
 -- 5. No talent: one calm line (tests/test_lowlevel.lua).
 reset(0)
 check(row.state == "learn" and row.learnText.text_ == "Take the Winter's Chill talent", "Winter's Chill 0/5: says to take the talent (r5)")

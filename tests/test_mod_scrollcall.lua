@@ -1,6 +1,4 @@
 -- Scroll Call: unread count, cast + bag diff, bags-only fallback, soulbound / priced / no scan, never shown in combat.
--- Frost Mage Suite port of ScrollCall's tests/test_scrollcall.lua: the same checks, run against the suite's ScrollCall module
--- (FrostMageSuite loaded with only that module on, so another box's aura reads or glows can't blur a check; its settings live in FrostMageSuiteDB.config.ScrollCall).
 package.path = "tests/?.lua;" .. package.path
 local W = require("mock_wow"); W.install()
 local S = W.S
@@ -15,7 +13,7 @@ W.fire("PLAYER_LOGIN")
 local SC, FS = ns.SC, _G.FrostSuite_1_0
 local row = FS.rows.ScrollCall
 local prices = {}
-ns.Hub.RegisterPrices("PriceLog", function(id) return prices[id] end)
+KennyPriceLog = { GetTrustedPrice = function(id) return prices[id] end }
 local function bags(t) W.bags = { [0] = t }; W.fire("BAG_UPDATE_DELAYED") end
 
 check(row.state == "hidden", "no unread scrolls: hidden")
@@ -23,7 +21,7 @@ bags({ { KWYJIBO, 2 }, { UPDOG, 1 } })
 check(SC.unread == 3 and row.state == "active" and row.headText == "3 unread scrolls", "3 unread scrolls")
 
 -- 1. Cast seen: the result is whatever appears in the bags after it (here it lands one update late).
-prices[900001] = { p = 25000, t = 1 }
+prices[900001] = { p = 25000, t = ns.Compat.Now(), market = "faction" }
 S.cast(COMP)
 bags({ { KWYJIBO, 1 }, { UPDOG, 1 } })
 check(SC.pending ~= nil and #FrostMageSuiteDB.config.ScrollCall.log == 0, "scroll gone, result not there yet: keep waiting")
@@ -66,7 +64,7 @@ check(SC.EntryText(SC.last) == "nothing new in your bags", "nothing appeared: sa
 
 -- 5b. Review fixes: mixed diffs are flagged and kept out of the gold total; the pre-read snapshot survives a bag update
 -- that arrives before the cast event; a read logged from bags just before its cast event isn't counted twice.
-prices = { [900006] = { p = 10000, t = 1 }, [900007] = { p = 50000, t = 1 }, [900008] = { p = 30000, t = 1 } }
+prices = { [900006] = { p = 10000, t = ns.Compat.Now(), market = "faction" }, [900007] = { p = 50000, t = ns.Compat.Now(), market = "faction" }, [900008] = { p = 30000, t = ns.Compat.Now(), market = "faction" } }
 bags({ { UPDOG, 1 }, { 900001, 1 } })
 local worth0, reads0 = FrostMageSuiteDB.config.ScrollCall.session.worth, FrostMageSuiteDB.config.ScrollCall.session.reads
 S.cast(COMP)
@@ -119,4 +117,4 @@ W.class = "WARRIOR"; W.fire("PLAYER_LOGIN"); bags({ { UPDOG, 1 } })
 check(row.state == "hidden", "non-Mage: hidden")
 W.class = nil
 
-W.done("FrostMageSuite ScrollCall")
+W.done("ScrollCall")

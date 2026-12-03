@@ -47,11 +47,12 @@ EA.known = true
 EA.modes = { timer = "cast", fingers = "none", frozen = "none" }
 EA.verdict = "ready"
 local ticking = false
+local hiddenCastUntil = 0
 
 local function now() return C.Clock() end
 
 -- ---------- detection ----------
-function EA.CastsHidden() return EA.hiddenEvents > 0 and EA.plainCasts == 0 end
+function EA.CastsHidden() return now() < hiddenCastUntil end
 local function anyReadable(list, unit)
   for _, id in ipairs(list) do if FS.AuraReadableNow(id, unit) then return true end end
   return false
@@ -59,6 +60,7 @@ end
 function EA.EvaluateModes()
   local castOK = not EA.CastsHidden()
   for id in pairs(EA.LANCE) do if FS.CastSecrecy(id) == 1 then castOK = false end end
+  for id in pairs(EA.BLAST) do if FS.CastSecrecy(id) == 1 then castOK = false end end
   EA.modes.timer = castOK and "cast" or "none"
   local alertAPI = C_SpellActivationOverlay ~= nil and type(C_SpellActivationOverlay.IsSpellOverlayed) == "function"
   EA.modes.fingers = anyReadable(EA.FINGERS, "player") and "aura" or (alertAPI and "alert" or "none")
@@ -78,10 +80,13 @@ function EA.Fingers()
     if all then return false end
   end
   if EA.modes.fingers ~= "none" and C_SpellActivationOverlay then
+    local allReadable = true
     for id in pairs(EA.LANCE) do
-      if EA.lit[id] or FS.Call(C_SpellActivationOverlay.IsSpellOverlayed, id) == true then return true end
+      local overlay = FS.Call(C_SpellActivationOverlay.IsSpellOverlayed, id)
+      if EA.lit[id] or overlay == true then return true end
+      if overlay ~= false then allReadable = false end
     end
-    if db and db.alertSeen then return false end
+    if allReadable and db and db.alertSeen then return false end
   end
   return nil
 end
@@ -127,7 +132,7 @@ function EA.Update()
   EA.EvaluateModes()
   EA.verdict = EA.Compute()
   if row then EA.Paint() end
-  if EA.known and (EA.Left() > 0 or C.InCombat()) then schedule() end
+  if EA.known and (EA.Left() > 0 or EA.CastsHidden() or C.InCombat()) then schedule() end
   return EA.verdict
 end
 
@@ -164,6 +169,8 @@ function EA.OnSpellcast(unit, _, spellID)
   if unit ~= "player" then return end
   if C.IsSecret(spellID) then
     EA.hiddenEvents = EA.hiddenEvents + 1
+    hiddenCastUntil = now() + 15 -- longest shared cooldown a hidden spell could have started
+    EA.readyAt = nil
     if EA.CastsHidden() and not EA.toldHidden then
       EA.toldHidden = true
       Core.Print(L["The client is hiding your casts here, so Eight Second Argument can't time the shared cooldown. /frost lance debug shows why."])
@@ -173,6 +180,7 @@ function EA.OnSpellcast(unit, _, spellID)
   local cd = EA.LANCE[spellID] or EA.BLAST[spellID]
   if cd then
     EA.plainCasts = EA.plainCasts + 1
+    hiddenCastUntil = 0
     EA.readyAt, EA.lastCD = now() + cd, cd
     if EA.LANCE[spellID] then EA.lit[spellID] = nil end
     EA.Update()
