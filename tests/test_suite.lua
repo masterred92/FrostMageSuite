@@ -153,7 +153,7 @@ W.slash("/frost", "frobnicate")
 check(printed("/frost lock | unlock"), "other words go to the shared FrostSuite router")
 W.prints = {}
 W.slash("/frost", "debug")
-check(printed("KennyShared 2.0.0") and printed("Cone of Plenty:") and printed("FrostSuite-1.0 r"), "/frost debug: self-check, dock and each box")
+check(printed("KennyShared " .. ns.Core.LIB_VERSION) and printed("Cone of Plenty:") and printed("FrostSuite-1.0 r"), "/frost debug: self-check, dock and each box")
 W.slash("/frost", "lock")
 check(FS.IsLocked(), "/frost lock still reaches the dock")
 W.slash("/frost", "unlock")

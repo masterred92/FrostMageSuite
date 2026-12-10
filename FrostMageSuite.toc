@@ -2,7 +2,7 @@
 ## Title: Frost Mage Suite
 ## Notes: All seven Frost Suite boxes for Frost Mages in one addon: Hold the Weather, Eight Second Argument, Cone of Plenty, Barrier Reef, Shatter Happens, Water Bill and Scroll Call. Each box pauses itself while its standalone addon is loaded. /frost to switch boxes on or off. Blizzard sounds and textures only.
 ## Author: Kenny
-## Version: 1.0.1
+## Version: 1.0.2
 ## SavedVariables: FrostMageSuiteDB
 ## OptionalDeps: ConeOfPlenty, HoldTheWeather, ShatterHappens, EightSecondArgument, BarrierReef, WaterBill, ScrollCall
 ## X-License: MIT
