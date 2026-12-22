@@ -104,6 +104,22 @@ function CP.FingersUp()
   return false
 end
 
+-- Remaining Winter's Chill duration in seconds, or nil when it can't be known.
+function CP.Remain()
+  if CP.mode == "aura" then
+    if not hasTarget() then return nil end
+    local a, ok = FS.ReadAura("target", CP.DEBUFF)
+    if not (ok and a) then return nil end
+    local exp = FS.AuraField(a, "expirationTime")
+    if exp and exp > now() then return exp - now() end
+    return nil
+  elseif CP.mode == "casts" and CP.lastStack then
+    local left = CP.DEBUFF_SECONDS - (now() - CP.lastStack)
+    if left > 0 then return left end
+  end
+  return nil
+end
+
 -- Stacks now: a number, or nil when they can't be known.
 function CP.Stacks()
   if CP.mode == "aura" then
@@ -140,11 +156,13 @@ function CP.Update()
   elseif n > 0 then CP.state = "scoop"
   else CP.state = "idle" end
   CP.stacks = n
+  CP.remain = CP.Remain()
   if CP.state == "cone" and old ~= "cone" then
     if FS.RequestFlash(KEY, "PULSE") then FS.PlaySound(KEY) end
   end
   if row then CP.Paint() end
-  if (CP.mode == "casts" and CP.count > 0) or (CP.mode == "none" and CP.uncertainAt) then schedule() end
+  if (CP.mode == "casts" and CP.count > 0) or (CP.mode == "none" and CP.uncertainAt)
+    or (CP.remain and CP.remain > 0) then schedule() end
   return CP.state
 end
 
@@ -156,6 +174,8 @@ function CP.Paint()
   end
   FS.ClearLines(KEY)
   local tag = CP.mode == "casts" and L["counting casts"] or ""
+  local remain = CP.remain and CP.remain > 0 and (("%d s"):format(math.ceil(CP.remain))) or ""
+  if remain ~= "" then tag = tag == "" and remain or (tag .. " · " .. remain) end
   if s == "none" then
     FS.Headline(KEY, ""); FS.Bar(KEY, nil); FS.Status(KEY, L["can't see your casts here"], "Mist"); FS.State(KEY, "idle")
   elseif s == "chance" then
@@ -217,7 +237,7 @@ function CP.DetectionLines()
     ("  aura secrecy %s (0 = never secret), readable right now: %s, target: %s"):format(tostring(FS.AuraSecrecy(CP.DEBUFF)),
       tostring(FS.AuraReadableNow(CP.DEBUFF, "target")), tostring(hasTarget())),
     ("Winter's Chill talent: %s/%s%s"):format(tostring(CP.rank), tostring(CP.maxRank), CP.rank == nil and " (rank can't be read: CHANCE ONLY)" or ""),
-    ("stacks now: %s, counted: %d, threshold: %d, state: %s"):format(tostring(CP.stacks), CP.count, settings and settings.threshold or 5, CP.state),
+    ("stacks now: %s, remain: %s, counted: %d, threshold: %d, state: %s"):format(tostring(CP.stacks), tostring(CP.remain and math.ceil(CP.remain)), CP.count, settings and settings.threshold or 5, CP.state),
     ("cast events: %d plain, %d hidden; secret restrictions: %s, in combat: %s"):format(CP.plainCasts, CP.hiddenEvents,
       tostring(FS.Restricted()), tostring(C.InCombat())),
   }

@@ -81,7 +81,7 @@ local function open() if not P.IsShown() then W.slash("/frost", "") end end
 local f = P.frame
 check(f and f:GetName() == "FrostMageSuitePanel" and FrostMageSuitePanel == f and not f:IsShown(), "panel built at load, named, hidden")
 check(UISpecialFrames[1] == "FrostMageSuitePanel", "registered in UISpecialFrames so Escape closes it")
-check(f.w == 580 and f.h == 456 and f.template == "BackdropTemplate", "580 x 456 backdrop frame")
+check(f.w == 580 and f.h == 488 and f.template == "BackdropTemplate", "580 x 488 backdrop frame")
 check(Suite.HasPanel() and #Suite.callbacks >= 1, "RegisterPanelHandler and RegisterCallback are wired")
 check(f.events.PLAYER_REGEN_DISABLED and f.events.PLAYER_REGEN_ENABLED, "the panel hears combat start and end")
 check(P.icon.texture == "Interface\\AddOns\\FrostMageSuite\\Media\\icon" and P.icon.w == 28, "header shows the suite's own 28 px icon")
@@ -137,6 +137,8 @@ check(P.summary:GetText() == "6 of 7 active  ||  /frost" and near(P.summary.colo
 check(P.allOn:GetText() == "All On" and P.allOff:GetText() == "All Off" and P.reset:GetText() == "Reset Positions"
   and P.allOn.w == 86 and P.allOff.w == 86 and P.reset.w == 132 and P.allOff.points[1][4] == 16 + 94 and P.reset.points[1][4] == 16 + 188,
   "footer buttons and widths")
+check(P.modeAuto:GetText() == "Auto" and P.modeRaid:GetText() == "Raid" and P.modeLevel:GetText() == "Leveling"
+  and P.modeAuto.w == 70 and P.modeRaid.w == 70 and P.modeLevel.w == 90, "mode buttons Auto / Raid / Leveling")
 
 -- 4. Standalone-paused row.
 local br = P.rows[4]
@@ -200,7 +202,9 @@ check(preLockDisabled and not P.allOn:IsEnabled() and P.subtitle:GetText() == "I
 W.combat = true
 local disabled = true
 for _, row in ipairs(P.rows) do disabled = disabled and not row.check:IsEnabled() end
-check(disabled and not P.allOn:IsEnabled() and not P.allOff:IsEnabled() and not P.reset:IsEnabled(), "in combat: every checkbox and footer button disabled")
+check(disabled and not P.allOn:IsEnabled() and not P.allOff:IsEnabled() and not P.reset:IsEnabled()
+  and not P.modeAuto:IsEnabled() and not P.modeRaid:IsEnabled() and not P.modeLevel:IsEnabled(),
+  "in combat: every checkbox, mode button and footer button disabled")
 check(P.subtitle:GetText() == "In combat - changes apply after the fight." and near(P.subtitle.color, "ffd166"), "in combat: amber subtitle")
 local hw = P.rows[1]
 hw.check:SetChecked(false); hw.check:GetScript("OnClick")(hw.check)
@@ -220,6 +224,7 @@ W.combat = false; W.fire("PLAYER_REGEN_ENABLED")
 local back = true
 for i, row in ipairs(P.rows) do back = back and (row.check:IsEnabled() == (i ~= 4)) end
 check(back and P.allOn:IsEnabled() and P.allOff:IsEnabled() and P.reset:IsEnabled()
+  and P.modeAuto:IsEnabled() and P.modeRaid:IsEnabled() and P.modeLevel:IsEnabled()
   and P.subtitle:GetText() == "Pick which Frost helpers are on. All 7 start on.", "after combat: controls back, normal subtitle")
 check(layoutCalls == layoutAtLoad, "the panel never re-lays itself out after load")
 Suite.SetEnabled("scroll", true)
@@ -240,6 +245,7 @@ for _, m in ipairs(Suite.ListModules()) do want(m.name, 292, m.id .. " name"); w
 for _, st in pairs(Suite.STATUS_TEXT) do want(st, 168 - 8, "pill " .. st) end
 want(P.TEXT.title, 476, "title", 4 / 3); want(P.TEXT.subtitle, 476, "subtitle"); want(P.TEXT.combat, 476, "combat")
 want(P.TEXT.allOn, 86 - 16, "All On"); want(P.TEXT.allOff, 86 - 16, "All Off"); want(P.TEXT.reset, 132 - 16, "Reset Positions")
+want(P.TEXT.auto, 70 - 16, "Auto"); want(P.TEXT.raid, 70 - 16, "Raid"); want(P.TEXT.leveling, 90 - 16, "Leveling")
 want(P.TEXT.summary:format(7, 7) .. "  ||  /frost", 212, "summary")
 check(all, "every string fits its column with no missing FRIZQT glyphs")
 local src = io.open("Panel.lua"):read("*a")

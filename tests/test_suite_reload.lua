@@ -10,6 +10,8 @@ local Suite, FS = FrostMageSuite, _G.FrostSuite_1_0
 check(not Suite.IsEnabled("WaterBill") and not Suite.IsRunning("WaterBill") and FS.rows.WaterBill == nil, "saved off: Water Bill stays off, no box built")
 check(FrostMageSuiteDB.modules.HoldTheWeather == true and Suite.IsRunning("HoldTheWeather"), "a box missing from the saved switches defaults to on")
 check(FrostMageSuiteDB.config.ConeOfPlenty.settings.threshold == 3 and FS.rows.ConeOfPlenty.db.sound == true, "saved module settings kept")
+check(FrostMageSuiteDB.schema == 2 and FrostMageSuiteDB.mode == "auto" and type(FrostMageSuiteDB.hud) == "table",
+  "schema 1 saved variables migrate to schema 2 without losing box settings")
 check(type(FrostMageSuiteDB.config.ShatterHappens) == "table" and Suite.IsRunning("ShatterHappens"), "a broken module table is replaced, the box runs")
 check(#ns.Core.errors == 0, "no Lua errors")
 W.prints = {}

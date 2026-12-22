@@ -64,7 +64,7 @@ check(CP.mode == "chance" and row.statusText == "talent rank hidden", "rank unkn
 reset(2); S.never[WC] = true; fight()
 check(CP.mode == "aura", "never-secret debuff: aura mode")
 S.unitGain("target", WC, 3, 15)
-check(CP.stacks == 3 and row.headText == "SCOOP 3/5" and row.statusText == "", "real stacks from the target")
+check(CP.stacks == 3 and row.headText == "SCOOP 3/5" and row.statusText == "15 s" and CP.remain and CP.remain > 14, "real stacks from the target, with remaining duration")
 S.unitGain("target", WC, 5, 15)
 check(CP.state == "cone", "5 stacks: CONE NOW")
 S.unitDrop("target", WC)

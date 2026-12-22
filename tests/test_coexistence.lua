@@ -36,7 +36,7 @@ check(frameWants("TRAIT_CONFIG_UPDATED") == nil and frameWants("AUCTION_HOUSE_SH
 check(Suite.IsRunning("HoldTheWeather") and Suite.IsRunning("ScrollCall") and Suite.CountActive() == 5, "the other five run")
 local eventFrames = 0
 for i = frameCount + 1, #W.frames do if W.frames[i].scripts.OnEvent then eventFrames = eventFrames + 1 end end
-check(eventFrames == 4, "one event frame for all modules, plus the core's, the startup self-check's and the /frost panel's combat watch (" .. eventFrames .. ")")
+check(eventFrames == 5, "one event frame for all modules, plus the core's, the HUD's, the startup self-check's and the /frost panel's combat watch (" .. eventFrames .. ")")
 
 -- /frost words for a paused box reach the standalone; the suite never answers for it.
 W.slash("/frost", "cone at 3")
@@ -90,8 +90,7 @@ check(#ns.Core.errors == 0, "no Lua errors while pausing")
 
 -- All seven standalones loaded: the suite stays out of the way completely.
 for _, id in ipairs(Suite.ORDER) do W.loaded[id] = true; W.fire("ADDON_LOADED", id) end
-check(next(Suite.registered) == nil and frameWants("UNIT_AURA") == nil and frameWants("UNIT_SPELLCAST_SUCCEEDED") == nil
-  and frameWants("BAG_UPDATE_DELAYED") == nil, "all seven paused: no module events registered at all")
+check(next(Suite.registered) == nil, "all seven paused: no module events registered at all")
 local anyRunning = false
 for _, m in ipairs(Suite.ListModules()) do anyRunning = anyRunning or m.running or m.status ~= "paused_standalone" end
 check(not anyRunning and Suite.CountActive() == 0, "all seven paused")

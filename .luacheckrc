@@ -5,7 +5,7 @@ exclude_files = { "tests/**", "tools/**", ".release/**", ".lua/**", ".luarocks/*
 globals = { "FrostMageSuite", "FrostMageSuiteDB", "FrostSuite_1_0", "SLASH_FROSTSUITE1", "SLASH_FROSTSUITE2", "SlashCmdList" }
 -- WoW API (checked against Blizzard's UI source by tools/verify_api.py).
 read_globals = { "AbbreviateNumbers", "C_CVar", "C_DamageMeter", "C_Map", "C_SpellActivationOverlay", "GetCVar", "IsPlayerMoving",
-  "ItemLocation", "UnitExists", "UnitGUID",
+  "ItemLocation", "UnitExists", "UnitGUID", "IsInRaid", "IsInGroup", "UnitPower", "UnitPowerMax", "GetSpellCooldown",
   -- used by Panel.lua (the /frost panel)
   "PlaySound", "SOUNDKIT", "UISpecialFrames",
   -- used by Libs/FrostSuite
