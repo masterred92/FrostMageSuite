@@ -401,6 +401,9 @@ Suite.RegisterModule(KEY, {
   attach = function(store)
     db = store
     db.session = db.session or newSession()
+    for _, k in ipairs({ "gained", "spent", "expired", "inside", "outside", "unknown", "lances", "fights", "lanceDmg", "total", "measuredLances" }) do
+      if type(db.session[k]) ~= "number" then db.session[k] = 0 end
+    end
     settings = Core.Settings(db.settings, SH.DEFAULTS)
     row = FS.Register(KEY, db, { title = L["Shatter Happens"], slash = SH.Slash, help = "meter | pulse auto|on|off | reset | debug",
       debug = Suite.Debugger(KEY), height = SH.Height, idleHeight = SH.IdleHeight, refresh = refresh })

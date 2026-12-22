@@ -27,7 +27,7 @@ check(n == 4 and b == 6 and HW.NOVA_SECONDS == 8, "4 Nova ranks, 6 Blizzard rank
 check(row.statusText == "clear" and row.state == "idle", "idle strip says clear")
 
 -- 1. Strict client (auras secret in combat, casts plain): cast mode, the warning works from the timer.
-reset(); fight()
+reset(); fight(); S.reads = 0
 check(HW.modes.nova == "cast" and HW.modes.blizzard == "cast", "strict client: Nova by cast timer, Blizzard by cast")
 S.cast(NOVA)
 check(HW.NovaUp() and row.statusText == "Nova up", "Nova cast opens the window")

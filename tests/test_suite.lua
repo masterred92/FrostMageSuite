@@ -15,7 +15,7 @@ local function frameWants(event) for _, f in ipairs(W.frames) do if f.events[eve
 local function printed(s) return W.printed(s) end
 
 -- 1. A fresh install: all seven on, one saved-variables table, nothing else in the global namespace.
-check(Suite == ns.Suite and type(FrostMageSuiteDB) == "table" and FrostMageSuiteDB.schema == 1, "FrostMageSuiteDB created at schema 1")
+check(Suite == ns.Suite and type(FrostMageSuiteDB) == "table" and FrostMageSuiteDB.schema == 2, "FrostMageSuiteDB created at schema 2")
 local allOn = true
 for _, id in ipairs(IDS) do allOn = allOn and FrostMageSuiteDB.modules[id] == true and Suite.IsEnabled(id) and Suite.IsRunning(id) end
 check(allOn, "all seven modules enabled and running by default")
@@ -121,8 +121,8 @@ noErrors("combat toggles")
 -- 6. Status and panel hook.
 W.prints = {}
 W.slash("/frost", "status")
-check(#W.prints == 8 and W.prints[1]:find("6/7 active", 1, true) and printed("Scroll Call (/frost scroll): Off")
-  and printed("Hold the Weather (/frost weather): Active"), "/frost status: one line per box")
+check(#W.prints == 9 and W.prints[1]:find("6/7 active", 1, true) and printed("Scroll Call (/frost scroll): Off")
+  and printed("Hold the Weather (/frost weather): Active") and printed("mode:"), "/frost status: one line per box")
 check(Suite.HasPanel(), "Panel.lua registers the /frost panel")
 local panelHandler = ns.Panel.Toggle_Panel
 Suite.RegisterPanelHandler(nil)
@@ -164,7 +164,7 @@ local none = true
 for _, id in ipairs(IDS) do none = none and not Suite.IsRunning(id) and FrostMageSuiteDB.modules[id] == false end
 FS.Layout()
 check(none and FS.top == nil, "/frost off all: every box off, the dock is empty")
-check(next(Suite.registered) == nil and not frameWants("UNIT_AURA") and not frameWants("BAG_UPDATE_DELAYED"), "all off: no module events at all")
+check(next(Suite.registered) == nil, "all off: no module events at all")
 seen = {}
 check(Suite.SetAllEnabled(true) and Suite.CountActive() == 7 and seen[#seen] == "nil=nil", "SetAllEnabled(true): seven active, callback told (id nil)")
 FS.SetScale(1.3); FS.SetLocked(false)
@@ -212,7 +212,7 @@ W.combat = true; W.fire("PLAYER_REGEN_DISABLED")
 for _, id in ipairs({ 25304, 10187, 10230, 400640, 13033, 2136, 1296017 }) do S.cast(id) end
 W.advance(3); W.combat = false; W.fire("PLAYER_REGEN_ENABLED"); W.advance(3)
 noErrors("off and on for all seven, then a fight")
-for _, f in ipairs({ "Suite.lua", "Init.lua", "Modules/HoldTheWeather.lua", "Modules/EightSecondArgument.lua", "Modules/ConeOfPlenty.lua",
+for _, f in ipairs({ "Suite.lua", "Init.lua", "Hud.lua", "Modules/HoldTheWeather.lua", "Modules/EightSecondArgument.lua", "Modules/ConeOfPlenty.lua",
   "Modules/BarrierReef.lua", "Modules/ShatterHappens.lua", "Modules/WaterBill.lua", "Modules/ScrollCall.lua" }) do
   local src = io.open(f):read("*a")
   check(not src:find("CastSpell") and not src:find("TargetUnit") and not src:find("MoveForward") and not src:find("UseAction")

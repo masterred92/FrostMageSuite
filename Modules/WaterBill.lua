@@ -109,6 +109,7 @@ function WB.Scan()
     local n = FS.Call(CC.GetContainerNumSlots, bag) or 0
     for slot = 1, n do
       local info = FS.Call(CC.GetContainerItemInfo, bag, slot)
+      if C.IsSecret(info) then info = nil end
       local id = type(info) == "table" and C.SafeNumber(info.itemID)
       if id and WB.ITEMS[id] then
         local s = found[id]

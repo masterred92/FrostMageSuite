@@ -18,8 +18,16 @@ ns.Suite = S
 S.ORDER = { "HoldTheWeather", "EightSecondArgument", "ConeOfPlenty", "BarrierReef", "ShatterHappens", "WaterBill", "ScrollCall" }
 S.ENABLED, S.DISABLED, S.PAUSED = "enabled", "disabled", "paused_standalone"
 S.STATUS_TEXT = { enabled = L["Active"], disabled = L["Off"], paused_standalone = L["Paused - standalone loaded"] }
-local SCHEMA = 1
+local SCHEMA = 2
 local migrations = {}
+-- Schema 2 adds mode (auto/raid/leveling) and HUD toggles. Existing module switches, box settings and dock
+-- positions are left untouched so a 1.0.x SavedVariables table keeps every choice.
+migrations[2] = function(saved)
+  saved = type(saved) == "table" and saved or {}
+  if saved.mode ~= "raid" and saved.mode ~= "leveling" and saved.mode ~= "auto" then saved.mode = "auto" end
+  saved.hud = type(saved.hud) == "table" and saved.hud or {}
+  return saved
+end
 local db                -- FrostMageSuiteDB after ADDON_LOADED
 local evFrame           -- the one frame every module's events arrive on
 local panelHandler
@@ -256,8 +264,10 @@ function S.Reset()
   for _, id in ipairs(S.ORDER) do local m = S.modules[id]; if m and m.running then detach(m) end end
   db.modules, db.config = {}, {}
   for _, id in ipairs(S.ORDER) do db.modules[id] = true end
+  db.mode, db.hud = "auto", {}
   S.ApplyAll()
   FS.ResetPosition()
+  if ns.Hud and ns.Hud.Update then ns.Hud.Update() end
   notify(nil)
   return true
 end
@@ -268,6 +278,7 @@ function S.HasPanel() return panelHandler ~= nil end
 function S.StatusLines()
   local n, total = S.CountActive()
   local lines = { ("Frost Mage Suite %s: %d/%d %s"):format(Core.Version(), n, total, L["active"]) }
+  lines[#lines + 1] = ("  %s: %s (%s)"):format(L["mode"], S.GetMode and S.GetMode() or "auto", S.ResolvedMode and S.ResolvedMode() or "leveling")
   for _, m in ipairs(S.ListModules()) do
     local text = m.statusText
     if m.pausedByStandalone then text = text .. " (" .. m.standaloneAddon .. ")" end
@@ -288,6 +299,7 @@ end
 function S.Help()
   say("/frost: " .. L["the Frost Mage Suite panel (or this status)"])
   say("/frost status | on <box> | off <box> | on all | off all | reset | reset position")
+  say("/frost mode auto|raid|leveling | hud on|off")
   say("  " .. L["<box> is a box's name, its /frost word or its initials, e.g. cone, Cone of Plenty or cop"])
   FS.Slash("help")   -- the dock's own words and each box's /frost <word>
 end
@@ -315,7 +327,12 @@ function S.Slash(msg)
   elseif cmd == "reset" and rest == "position" then FS.Slash("reset")
   elseif cmd == "reset" then if S.Reset() then say(L["Frost Mage Suite reset: every box on, settings and position back to default."]) end
   elseif cmd == "help" then S.Help()
-  elseif cmd == "debug" then Core.PrintDebug(); FS.Slash("debug")
+  elseif cmd == "mode" then
+    if rest == "" then say((L["mode: %s (%s)"]):format(S.GetMode(), S.ResolvedMode()))
+    elseif S.SetMode(rest) then say((L["mode: %s (%s)"]):format(S.GetMode(), S.ResolvedMode()))
+    else say("/frost mode auto|raid|leveling") end
+  elseif cmd == "hud" then if ns.Hud and ns.Hud.Slash then ns.Hud.Slash(rest) else say("/frost hud on|off") end
+  elseif cmd == "debug" then Core.PrintDebug(); FS.Slash("debug"); if ns.Hud and ns.Hud.DebugLines then for _, l in ipairs(ns.Hud.DebugLines()) do say(l) end end
   else FS.Slash(msg) end
 end
 -- /frost and /frostsuite belong to FrostSuite-1.0 (one registration shared by every Frost Suite addon). The suite answers
@@ -338,7 +355,10 @@ core:SetScript("OnEvent", function(_, event, name)
       db.modules = type(db.modules) == "table" and db.modules or {}
       for _, id in ipairs(S.ORDER) do if db.modules[id] == nil then db.modules[id] = true end end
       db.config = type(db.config) == "table" and db.config or {}
+      if db.mode ~= "raid" and db.mode ~= "leveling" and db.mode ~= "auto" then db.mode = "auto" end
+      db.hud = type(db.hud) == "table" and db.hud or {}
       S.ApplyAll()
+      if ns.Hud and ns.Hud.Update then ns.Hud.Update() end
     elseif db then   -- a standalone loading after us (load on demand): its module pauses at once
       for _, id in ipairs(S.ORDER) do
         local m = S.modules[id]
@@ -362,6 +382,7 @@ function S.DebugLines()
   local n = 0
   for _ in pairs(S.registered or {}) do n = n + 1 end
   lines[#lines + 1] = ("events registered: %d, FrostSuite-1.0 r%d"):format(n, FS.minor or 0)
+  if ns.Hud and ns.Hud.DebugLines then for _, l in ipairs(ns.Hud.DebugLines()) do lines[#lines + 1] = l end end
   return lines
 end
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+- Raid and leveling HUD with Auto / Raid / Leveling mode (`/frost mode`, and Auto / Raid / Leveling on the `/frost` panel). Auto uses Raid in a raid or party and Leveling while solo.
+- Raid: cooldown strip for Cold Snap, Icy Veins, Ice Block, Evocation, Counterspell and Mana Gem count, filtered to spells this Mage knows. Cold Snap clears the Frost cooldowns it resets.
+- Raid: out-of-combat reminder when Arcane Intellect / Brilliance, armor, or a conjured Mana Gem is missing. Hidden in combat. Unreadable auras stay quiet.
+- Leveling: freeze and kite cues (FROZEN, Frost Nova, Cone of Cold, Ice Barrier) and an out-of-combat water count with a low-mana drink reminder.
+- Cone of Plenty shows Winter's Chill remaining duration when the client lets the addon read it.
+- SavedVariables schema 2: existing 1.0.x switches, box settings and dock positions are kept; `mode` and `hud` are added with defaults.
+- `/frost status` and `/frost debug` include the current mode and HUD state. `/frost reset` also restores Auto and the HUD defaults.
+
 ## 1.0.2
 - FrostSuite library r7: on WoW: Forever, where the client reports no realm name, the "Hide until I learn" choice is now saved per character name. Choices saved before Nov 19 are asked once more, and characters with the same name on different realms share the choice.
 - KennyShared 2.0.1: settings load safely after going back to an older version of the addon; saved data from a newer version no longer causes a Lua error on login.

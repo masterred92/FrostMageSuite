@@ -1,6 +1,6 @@
 -- Frost Mage Suite: the /frost checkbox panel. One row per box (in dock order) with a checkbox, the box's icon, its name and
 -- one-line description and a status pill (Active / Off / Paused - standalone loaded), plus All On, All Off and Reset Positions.
--- Layout follows UI Bot's frost-mage-suite-ui-spec.md (580 x 456, 7 rows of 44 px). Every frame is built and placed once,
+-- Layout follows UI Bot's frost-mage-suite-ui-spec.md (580 x 488, 7 rows of 44 px, plus Auto / Raid / Leveling). Every frame is built and placed once,
 -- when the addon loads; after that the panel only changes text, colours, checks and enabled states, so nothing moves or
 -- resizes in combat. In combat the checkboxes and footer buttons are disabled and the subtitle says changes wait for the
 -- end of the fight; PLAYER_REGEN_ENABLED turns them back on. Blizzard textures, sounds and fonts only, plus our own icon.
@@ -15,13 +15,14 @@ ns.Panel = P
 P.NAME = "FrostMageSuitePanel"
 P.ICON = "Interface\\AddOns\\FrostMageSuite\\Media\\icon"
 -- Geometry (spec section 3). x from the panel's left edge, y down from its top.
-P.G = { W = 580, H = 456, PAD = 16, INNER = 548,
+P.G = { W = 580, H = 488, PAD = 16, INNER = 548,
   ICON_X = 16, ICON_Y = -18, ICON = 28, TITLE_X = 52, TITLE_Y = -14, SUB_Y = -38, HEAD_TEXT_W = 476,
-  DIV1_Y = -64, ROWS_Y = -72, ROW_H = 44, ROW_GAP = 4, DIV2_Y = -412,
+  DIV1_Y = -64, ROWS_Y = -72, ROW_H = 44, ROW_GAP = 4, MODE_Y = -412, MODE_H = 22, DIV2_Y = -444,
   CHECK_X = 8, CHECK = 26, MOD_ICON_X = 40, MOD_ICON = 24, TEXT_X = 72, TEXT_W = 292, NAME_Y = -6, DESC_Y = -22,
   PILL_W = 168, PILL_H = 22, PILL_RIGHT = 8,
-  FOOT_Y = -420, FOOT_H = 24, ALLON_X = 0, ALLON_W = 86, ALLOFF_X = 94, ALLOFF_W = 86, RESET_X = 188, RESET_W = 132,
-  SUMMARY_X = 336, SUMMARY_W = 212 }
+  FOOT_Y = -452, FOOT_H = 24, ALLON_X = 0, ALLON_W = 86, ALLOFF_X = 94, ALLOFF_W = 86, RESET_X = 188, RESET_W = 132,
+  SUMMARY_X = 336, SUMMARY_W = 212,
+  AUTO_X = 0, AUTO_W = 70, RAID_X = 78, RAID_W = 70, LEVEL_X = 156, LEVEL_W = 90 }
 -- Palette (spec section 2); all text pairs pass WCAG AA (lowest 9.67:1).
 P.COLOR = {
   FrostNight = { 0.04, 0.08, 0.16, 0.95 }, FrostEdge = { 0.41, 0.80, 0.94, 1 }, Divider = { 0.41, 0.80, 0.94, 0.45 },
@@ -39,6 +40,7 @@ P.TEXT = {
   subtitle = L["Pick which Frost helpers are on. All 7 start on."],
   combat = L["In combat - changes apply after the fight."],
   allOn = L["All On"], allOff = L["All Off"], reset = L["Reset Positions"],
+  auto = L["Auto"], raid = L["Raid"], leveling = L["Leveling"],
   summary = L["%d of %d active"],
   paused = L["Standalone %s is loaded. Disable it at the character screen to use the suite copy."],
   clickOff = L["Click to turn this box off."], clickOn = L["Click to turn this box on."],
@@ -90,6 +92,11 @@ end
 function P.AllOn() if P.InCombat() then return false end click(true); S.SetAllEnabled(true); P.Refresh(); return true end
 function P.AllOff() if P.InCombat() then return false end click(false); S.SetAllEnabled(false); P.Refresh(); return true end
 function P.ResetPositions() if P.InCombat() then return false end click(true); S.ResetPositions(); P.Refresh(); return true end
+function P.SetMode(mode)
+  if P.InCombat() then return false end
+  if not (S.SetMode and S.SetMode(mode)) then return false end
+  click(true); P.Refresh(); return true
+end
 
 -- ---------- build (once, at load) ----------
 local function buildRow(panel, i)
@@ -199,6 +206,18 @@ function P.Build()
   P.div1, P.div2 = divider(f, G.DIV1_Y), divider(f, G.DIV2_Y)
   for i = 1, #S.ORDER do P.rows[i] = buildRow(f, i) end
 
+  local function modeButton(x, w, label, mode)
+    local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    b:SetSize(w, G.MODE_H)
+    b:SetPoint("TOPLEFT", f, "TOPLEFT", G.PAD + x, G.MODE_Y)
+    b:SetText(label)
+    b:SetScript("OnClick", function() P.SetMode(mode) end)
+    return b
+  end
+  P.modeAuto = modeButton(G.AUTO_X, G.AUTO_W, P.TEXT.auto, "auto")
+  P.modeRaid = modeButton(G.RAID_X, G.RAID_W, P.TEXT.raid, "raid")
+  P.modeLevel = modeButton(G.LEVEL_X, G.LEVEL_W, P.TEXT.leveling, "leveling")
+
   P.allOn = footerButton(f, G.ALLON_X, G.ALLON_W, P.TEXT.allOn, P.AllOn)
   P.allOff = footerButton(f, G.ALLOFF_X, G.ALLOFF_W, P.TEXT.allOff, P.AllOff)
   P.reset = footerButton(f, G.RESET_X, G.RESET_W, P.TEXT.reset, P.ResetPositions)
@@ -247,7 +266,11 @@ function P.Refresh(forceCombat)
       row:Hide()
     end
   end
-  for _, b in ipairs({ P.allOn, P.allOff, P.reset }) do setEnabled(b, not combat) end
+  for _, b in ipairs({ P.allOn, P.allOff, P.reset, P.modeAuto, P.modeRaid, P.modeLevel }) do setEnabled(b, not combat) end
+  local mode = S.GetMode and S.GetMode() or "auto"
+  if P.modeAuto then P.modeAuto:SetAlpha(mode == "auto" and 1 or 0.7) end
+  if P.modeRaid then P.modeRaid:SetAlpha(mode == "raid" and 1 or 0.7) end
+  if P.modeLevel then P.modeLevel:SetAlpha(mode == "leveling" and 1 or 0.7) end
   local n, total = S.CountActive()
   P.summary:SetText(P.TEXT.summary:format(n, total) .. "  ||  /frost")
 end
