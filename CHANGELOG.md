@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.1
+- Supports WoW: Forever 1.60.1 and 1.60.2.
+
 ## 1.1.0
 - Raid and leveling HUD with Auto / Raid / Leveling mode (`/frost mode`, and Auto / Raid / Leveling on the `/frost` panel). Auto uses Raid in a raid or party and Leveling while solo.
 - Raid: cooldown strip for Cold Snap, Icy Veins, Ice Block, Evocation, Counterspell and Mana Gem count, filtered to spells this Mage knows. Cold Snap clears the Frost cooldowns it resets.

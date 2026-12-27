@@ -1,8 +1,8 @@
-## Interface: 16001
+## Interface: 16001, 16002
 ## Title: Frost Mage Suite
 ## Notes: All seven Frost Suite boxes for Frost Mages in one addon, plus a raid and leveling HUD. Each box pauses itself while its standalone addon is loaded. /frost to switch boxes on or off. Blizzard sounds and textures only.
 ## Author: Kenny
-## Version: 1.1.0
+## Version: 1.1.1
 ## SavedVariables: FrostMageSuiteDB
 ## OptionalDeps: ConeOfPlenty, HoldTheWeather, ShatterHappens, EightSecondArgument, BarrierReef, WaterBill, ScrollCall
 ## X-License: MIT
